@@ -1077,23 +1077,25 @@ $("#serviceNext").addEventListener("click",()=>moveServices(1));
 let serviceTimer=setInterval(()=>{if(serviceTrack.scrollLeft+serviceTrack.clientWidth>=serviceTrack.scrollWidth-8)serviceTrack.scrollTo({left:0,behavior:"smooth"});else serviceTrack.scrollBy({left:320,behavior:"smooth"})},4200);serviceTrack.addEventListener("mouseenter",()=>clearInterval(serviceTimer));serviceTrack.addEventListener("touchstart",()=>clearInterval(serviceTimer),{passive:true});
 render();
 
-const menuToggle=$("#menuToggle");
-if(menuToggle){
-  const nav=document.querySelector("nav");
-  const closeMenu=()=>{
-    nav.classList.remove("menu-open");
-    menuToggle.setAttribute("aria-expanded","false");
-    menuToggle.setAttribute("aria-label","Ouvrir le menu");
-    menuToggle.innerHTML="<span></span><span></span><span></span>";
-  };
-  menuToggle.addEventListener("click",()=>{
-    const open=nav.classList.toggle("menu-open");
+const menuToggle=document.getElementById("menuToggle");
+const mobileNav=document.querySelector("header nav");
+if(menuToggle&&mobileNav){
+  const setMenuState=open=>{
+    mobileNav.classList.toggle("menu-open",open);
     menuToggle.setAttribute("aria-expanded",String(open));
     menuToggle.setAttribute("aria-label",open?"Fermer le menu":"Ouvrir le menu");
-    menuToggle.innerHTML=open?"<span></span><span></span>":"<span></span><span></span><span></span>";
+  };
+  const toggleMenu=e=>{
+    if(e){e.preventDefault();e.stopPropagation();}
+    setMenuState(!mobileNav.classList.contains("menu-open"));
+  };
+  menuToggle.addEventListener("click",toggleMenu);
+  menuToggle.addEventListener("pointerup",e=>{
+    if(e.pointerType==="touch") toggleMenu(e);
   });
-  document.querySelectorAll("#primaryNav a.l").forEach(link=>{
-    link.addEventListener("click",closeMenu);
+  document.querySelectorAll("#primaryNav a.l").forEach(link=>link.addEventListener("click",()=>setMenuState(false)));
+  document.addEventListener("click",e=>{
+    if(window.innerWidth<=700 && mobileNav.classList.contains("menu-open") && !mobileNav.contains(e.target))setMenuState(false);
   });
 }
 (function(){
@@ -1263,29 +1265,6 @@ if(contactForm){
 <div class="blog-reader-body" id="blogReaderBody"></div>
 </div>
 </dialog><script>
-(function(){
-  const toggle=document.getElementById("menuToggle"), nav=document.querySelector("header nav");
-  if(toggle&&nav){
-    const fresh=toggle.cloneNode(true);
-    toggle.replaceWith(fresh);
-    const close=()=>{
-      nav.classList.remove("menu-open");
-      fresh.setAttribute("aria-expanded","false");
-      fresh.setAttribute("aria-label","Ouvrir le menu");
-    };
-    fresh.addEventListener("click",function(e){
-      e.preventDefault(); e.stopPropagation();
-      const open=!nav.classList.contains("menu-open");
-      nav.classList.toggle("menu-open",open);
-      fresh.setAttribute("aria-expanded",String(open));
-      fresh.setAttribute("aria-label",open?"Fermer le menu":"Ouvrir le menu");
-    });
-    document.querySelectorAll("#primaryNav a.l").forEach(a=>a.addEventListener("click",close));
-    document.addEventListener("click",e=>{
-      if(window.innerWidth<=700 && nav.classList.contains("menu-open") && !nav.contains(e.target))close();
-    });
-  }
-
   const dialog=document.getElementById("blogReader");
   const title=document.getElementById("blogReaderTitle");
   const body=document.getElementById("blogReaderBody");
