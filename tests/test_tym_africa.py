@@ -19,3 +19,7 @@ print("TYM Africa smoke tests: PASS")
 assert 'hero-float-d' in html and 'hero-float-e' in html, "Five floating domains missing"
 assert "5 domaines majeurs" in html, "Hero domain count not updated"
 assert "assets/tym-lab-1.webp" not in html and "assets/tym-lab-5.webp" not in html, "Broken local lab image references remain"
+
+assert html.count('document.getElementById("menuToggle")') == 1, "Duplicate mobile menu handlers detected"
+assert "cloneNode(true)" not in html, "Mobile menu replaces its button dynamically"
+assert 'addEventListener("pointerup"' in html, "Mobile menu needs touch-safe pointer handling"
